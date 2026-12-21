@@ -1,4 +1,4 @@
-extends StaticBody2D
+class_name GridSquare extends StaticBody2D
 
 # two cases:
 # if state = WALL then update collision layers, gray color
