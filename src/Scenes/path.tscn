@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://c5xdnhlc8m8fc"]
+
+[ext_resource type="Script" uid="uid://d3rsxtaxrub3l" path="res://src/Scenes/path_wall.gd" id="1_11py8"]
+[ext_resource type="Texture2D" uid="uid://d0n2j35h5sn7m" path="res://assets/art/world/tilesets/proto_path.png" id="1_r3hxk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ct6e2"]
+size = Vector2(143, 135)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ddted"]
+size = Vector2(141, 133)
+
+[node name="PathWall" type="StaticBody2D" unique_id=34694513]
+script = ExtResource("1_11py8")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2065444384]
+position = Vector2(72, 68)
+texture = ExtResource("1_r3hxk")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=703618509]
+position = Vector2(72, 68)
+shape = SubResource("RectangleShape2D_ct6e2")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=493387416]
+position = Vector2(72, 68)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=449373665]
+shape = SubResource("RectangleShape2D_ddted")
+debug_color = Color(0.87465155, 0.32333803, 0.32930747, 0.41960785)

@@ -1,3 +1,13 @@
 [gd_scene format=3 uid="uid://cx5i6nixvsxks"]
 
+[ext_resource type="Script" uid="uid://65k3if6rexjk" path="res://src/Scripts/world_prototype.gd" id="1_ct6e2"]
+[ext_resource type="PackedScene" uid="uid://c5xdnhlc8m8fc" path="res://src/Scenes/path.tscn" id="2_qdnuq"]
+
 [node name="World" type="Node2D" unique_id=1140952304]
+script = ExtResource("1_ct6e2")
+num_columns = 32
+num_rows = 18
+
+[node name="Grid" type="Node2D" parent="." unique_id=1882867688]
+
+[node name="PathStart" parent="Grid" unique_id=34694513 instance=ExtResource("2_qdnuq")]
