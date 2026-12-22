@@ -48,14 +48,15 @@ func make_grid() -> void:
 		row = i % num_columns # rounds down to integer
 		make_square(Vector2(row, col))
 
-## Algorithm that chooses which squares to turn into a "path"
-## i.e. makes the maze that you have to traverse.
-func create_path() -> void:
+## Randomized Depth-First-Search Algorithm (for determining the path)
+## How it works:
+## 1. 
+func dfs_algorithm() -> void:
 	pass
 
 # TEST
 func _input(_event: InputEvent) -> void:
-	if Input.is_action_just_pressed("ui_accept"):
+	if Input.is_action_pressed("ui_accept"):
 		var random_num: int = RandomNumberGenerator.new().randi_range(0, num_rows*num_columns)
 		var col: int = random_num / num_columns
 		var row: int = random_num % num_columns
