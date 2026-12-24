@@ -1,10 +1,6 @@
 class_name GridSquare extends StaticBody2D
 
-# two cases:
-# if state = WALL then update collision layers, gray color
-# if state = PATH then update collision layers, brownish color
-
-enum states {PATH, WALL}
+enum states {PATH, WALL} # deprecate
 
 const PATH_SPRITE := preload("uid://d0n2j35h5sn7m")
 const WALL_SPRITE := preload("uid://bqqlqrkp00uge")
@@ -14,18 +10,31 @@ var _mouse_on: bool = false
 @onready var sprite_2d: Sprite2D = $Sprite2D
 @onready var area_2d: Area2D = $Area2D
 
-var state: int = states.WALL
+# up, right, down, left
+# 0 = no wall, 1 = wall. (all 0s or all 1s not allowed)
+var state: int = "0000"
 
 func _ready() -> void:
+	# TEST
 	area_2d.mouse_entered.connect(_on_mouse_entered)
 	area_2d.mouse_exited.connect(_on_mouse_exited)
 
 func _process(_delta) -> void:
 	match state:
-		states.PATH:
-			sprite_2d.texture = PATH_SPRITE
-		states.WALL:
-			sprite_2d.texture = WALL_SPRITE
+		"0001": pass
+		"0010": pass
+		"0011": pass
+		"0100": pass
+		"0101": pass
+		"0110": pass
+		"0111": pass
+		"1000": pass
+		"1001": pass
+		"1010": pass
+		"1011": pass
+		"1100": pass
+		"1101": pass
+		"1110": pass
 
 # (the function below is temporary!)
 func _input(_event: InputEvent) -> void:
