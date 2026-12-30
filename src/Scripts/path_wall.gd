@@ -8,7 +8,8 @@ enum STATES {
 	R, U, L, D,
 	RU, RL, RD, UL, UD, LD,
 	RUL, RUD, RLD, ULD,
-	RULD}
+	RULD
+}
 
 const PATH_SPRITE: Dictionary[String, Resource] = {
 	"EMPTY": preload("uid://d0n2j35h5sn7m"),

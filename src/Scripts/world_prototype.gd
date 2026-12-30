@@ -8,18 +8,10 @@ extends Node2D
 
 var path_ids: Dictionary[Vector2, GridSquare]
 var startup_time: float = 0.0
-@onready var path_start: GridSquare = $Grid/PathStart
 
 
-func _init() -> void:
-	print(Time.get_ticks_msec())
-	startup_time -= Time.get_ticks_msec()
-
-func _ready() -> void:
-	make_grid()
-	print(Time.get_ticks_msec())
-	startup_time += Time.get_ticks_msec()
-	print(startup_time)
+#func _ready() -> void:
+	#make_grid()
 
 
 ## Creates new square and adds it to scene.
@@ -30,7 +22,7 @@ func make_square(grid_pos: Vector2) -> void:
 	get_tree().current_scene.add_child(new_square)
 	
 	# Initialize square position, size & state
-	new_square.scale = path_start.scale
+	#new_square.scale = path_start.scale
 	new_square.global_position = new_square.PATH_SIZE * new_square.scale * grid_pos
 	new_square.state = new_square.STATES.EMPTY
 	
@@ -45,9 +37,9 @@ func make_grid() -> void:
 	
 	# size of square = viewport size / number of squares
 	# and dividing by original size to figure out the scale "multiplier"
-	path_start.scale.x = viewport_size.x/(num_columns * path_start.PATH_SIZE.x)
-	path_start.scale.y = viewport_size.y/(num_rows * path_start.PATH_SIZE.y)
-	print(path_start.scale)
+	#path_start.scale.x = viewport_size.x/(num_columns * path_start.PATH_SIZE.x)
+	#path_start.scale.y = viewport_size.y/(num_rows * path_start.PATH_SIZE.y)
+	#print(path_start.scale)
 	
 	var col: int = 0
 	var row: int = 0

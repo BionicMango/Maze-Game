@@ -2,21 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0n2j35h5sn7m"
-path="res://.godot/imported/proto_path.png-abab4ab58697a745d9b35edebb2c8a4b.ctex"
+uid="uid://bd320xhsu8wrb"
+path="res://.godot/imported/proto_paths_combined.png-3b65669d6a9d75d4a132c09d2566c323.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/world/tilesets/proto_path.png"
-dest_files=["res://.godot/imported/proto_path.png-abab4ab58697a745d9b35edebb2c8a4b.ctex"]
+source_file="res://assets/art/world/tilesets/proto_paths_combined.png"
+dest_files=["res://.godot/imported/proto_paths_combined.png-3b65669d6a9d75d4a132c09d2566c323.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
