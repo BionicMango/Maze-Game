@@ -17,8 +17,7 @@ enum STATES {
 @onready var maze_grid_size: Vector2 = maze_size * Vector2(16, 9)
 @onready var maze_rect: Rect2 = Rect2(Vector2.ZERO, maze_grid_size)
 @onready var visited: Array[Vector2i] = []
-## Cells in the spanning tree's branch, used for backtracking when needed
-@onready var stack: Array[Vector2i] = []
+
 # TEST
 @onready var algorithm_marker: Sprite2D = $AlgorithmMarker
 
@@ -26,9 +25,8 @@ enum STATES {
 func _ready() -> void:
 	# float() to avoid integer divison
 	tile_map_layer.scale = (9 / float(maze_size)) * Vector2(1, 1)
-	
-	var endpoint: Vector2 = maze_grid_size - Vector2(1, 1)
-	dfs_backtracker(endpoint)
+	print(maze_rect.end)
+	dfs_backtracker(Vector2.ZERO)
 
 ## Choose a square at the given coordinates; set specified side to be "on" or "off".
 ## Note: the side should be defined ONLY by the first letter.
@@ -96,10 +94,49 @@ func int_to_bin4(num: int) -> String:
 ## 1. "Pop" the last cell and make it the current cell (i.e. backtrack)
 func dfs_backtracker(cell: Vector2i) -> void:
 	visited.append(cell)
+	## Cells in the spanning tree's branch, used for backtracking when needed
+	var stack: Array[Vector2i] = []
+	
+	## Array to store which walls to remove for both current cell AND next cell
+	var dir: Array[String] = []
+	
+	# Retrieve neighbors & choose random neighbor
+	var neighbor_cells: Array[Vector2i] = tile_map_layer.get_surrounding_cells(cell)
+	neighbor_cells.shuffle() # randomize order
+	
+	# Loop through all cells within the maze
+	for cell_i in neighbor_cells:
+		if cell_i in visited: continue
+		if not maze_rect.has_point(cell_i): continue
+		stack.append(cell)
+	
+		# Toggle walls based on relative positions of neighboring cells
+		if (cell_i - cell).x == 1: dir = ["R","L"]
+		elif (cell_i - cell).x == -1: dir = ["L", "R"]
+		elif (cell_i - cell).y == 1: dir = ["D", "U"]
+		elif (cell_i - cell).y == -1: dir = ["U", "D"]
+		alter_square(cell, dir[0], false)
+		alter_square(cell_i, dir[1], false)
+		print("Current cell: ", cell_i, "\tStack: ", stack)
+		
+		# Debugging
+		algorithm_marker.global_position = Vector2i(36, 36) + 72 * cell_i
+		#await get_tree().create_timer(0.1).timeout
+		
+		dfs_backtracker(cell_i)
+	
+	if stack.is_empty(): return
+	dfs_backtracker(stack.pop_back())
+
+func def2(cell: Vector2i) -> void:
+	visited.append(cell)
 	
 	## What the next cell should be (if the chosen cell is unedited, then
 	## it will be out of range, and thus algorithm should backtrack)
 	var chosen_cell: Vector2i = Vector2i(-100, -100)
+	
+	## Cells in the spanning tree's branch, used for backtracking when needed
+	var stack: Array[Vector2i] = []
 	
 	## Array to store which walls to remove for both current cell AND next cell
 	var chosen_cell_dir: Array[String] = []
@@ -107,15 +144,14 @@ func dfs_backtracker(cell: Vector2i) -> void:
 	# Retrieve neighbors & choose random neighbor
 	var neighbor_cells: Array[Vector2i] = tile_map_layer.get_surrounding_cells(cell)
 	neighbor_cells.shuffle() # randomize order
-	
 	# Checking which cells have been visited AND not outside the maze
 	for cell_i in neighbor_cells:
-		if cell_i in visited or (not maze_rect.has_point(cell_i)):
-			neighbor_cells.erase(cell_i)
-	chosen_cell = neighbor_cells[0]
+		if cell_i in visited or not maze_rect.has_point(cell_i): continue
+		chosen_cell = neighbor_cells[0]
 	print("Current Cell: ", cell,
 	"\tNeighbor cells: ", neighbor_cells,
 	"\tChosen cell: ", chosen_cell)
+	print(maze_rect.has_point(chosen_cell))
 	
 	if (chosen_cell - cell).x == 1: chosen_cell_dir = ["R","L"]
 	elif (chosen_cell - cell).x == -1: chosen_cell_dir = ["L", "R"]
@@ -139,7 +175,7 @@ func dfs_backtracker(cell: Vector2i) -> void:
 	algorithm_marker.global_position = Vector2i(36, 36) + 72 * chosen_cell
 	await get_tree().create_timer(0.1).timeout
 
-	dfs_backtracker(chosen_cell)
+	def2(chosen_cell)
 
 # TEST
 func _input(_event: InputEvent) -> void:
