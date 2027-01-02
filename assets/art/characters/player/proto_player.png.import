@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://y5wig15k1385"
-path="res://.godot/imported/proto_path_waythrough.png-4f055b2ed43e593ff763bd0954432840.ctex"
+uid="uid://d0n2j35h5sn7m"
+path="res://.godot/imported/proto_player.png-68744ddc66f26b4e506fa8c01519b217.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/world/tilesets/proto_path_waythrough.png"
-dest_files=["res://.godot/imported/proto_path_waythrough.png-4f055b2ed43e593ff763bd0954432840.ctex"]
+source_file="res://assets/art/characters/player/proto_player.png"
+dest_files=["res://.godot/imported/proto_player.png-68744ddc66f26b4e506fa8c01519b217.ctex"]
 
 [params]
 

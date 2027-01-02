@@ -1,73 +1,132 @@
 extends Node2D
 
-# EXPORTED VARIABLES
-@export_group("Path")
-@export var square = preload("uid://c5xdnhlc8m8fc")
-@export var num_columns: int = 1
-@export var num_rows: int = 1
+## +1 if right side is a wall. +2 if top side is a wall.
+## +4 if left side is a wall. +8 if bottom side is a wall
+## (this is a binary based system)
+enum STATES {
+	EMPTY, R, U, RU, L, RL, UL, RUL,
+	D, RD, UD, RUD, LD, RLD, ULD, RULD
+}
 
-var path_ids: Dictionary[Vector2, GridSquare]
-var startup_time: float = 0.0
-@onready var path_start: GridSquare = $Grid/PathStart
+## How "concentrated" the grid is; 1 means a 16x9 grid, 2 means a 32x18 grid,
+## 3 means a 48x27 grid, etc.
+@export var maze_size: int = 1
 
+@onready var tile_map_layer: TileMapLayer = $TileMapLayer
+@onready var player: Player = $Player
+@onready var maze_grid_size: Vector2 = maze_size * Vector2(16, 9)
+@onready var maze_rect: Rect2 = Rect2(Vector2.ZERO, maze_grid_size)
+@onready var visited: Array[Vector2i] = []
 
-func _init() -> void:
-	print(Time.get_ticks_msec())
-	startup_time -= Time.get_ticks_msec()
+# TEST
+@onready var algorithm_marker: Sprite2D = $AlgorithmMarker
 
+## Remove neighbor cells if NOT in maze_rect (i.e. outside bounds)
 func _ready() -> void:
-	make_grid()
-	print(Time.get_ticks_msec())
-	startup_time += Time.get_ticks_msec()
-	print(startup_time)
+	# float() to avoid integer divison
+	tile_map_layer.scale = (9 / float(maze_size)) * Vector2(1, 1)
+	print(maze_rect.end)
+	dfs_backtracker(Vector2.ZERO)
 
+## Choose a square at the given coordinates; set specified side to be "on" or "off".
+## Note: the side should be defined ONLY by the first letter.
+func alter_square(coords: Vector2i, side: String, add_wall: bool) -> void:
+	# find current state of cell
+	var sq_atlas: Vector2i = tile_map_layer.get_cell_atlas_coords(coords)
+	var sq_state: String = int_to_bin4(sq_atlas.x + 8 * sq_atlas.y)
+	var new_state: String = ""
+	
+	# set the new state based on which side to change
+	match side:
+		"R": # xxxR
+			if add_wall:
+				new_state = sq_state.substr(0, 3) + "1"
+			else:
+				new_state = sq_state.substr(0, 3) + "0"
+		"U": # xxUx
+			if add_wall:
+				new_state = sq_state.substr(0, 2) + "1" + sq_state[-1]
+			else:
+				new_state = sq_state.substr(0, 2) + "0" + sq_state[-1]
+		"L": # xLxx
+			if add_wall:
+				new_state =  sq_state[0] + "1" + sq_state.substr(2, 2)
+			else:
+				new_state =  sq_state[0] + "0" + sq_state.substr(2, 2)
+		"D": # Dxxx
+			if add_wall:
+				new_state = "1" + sq_state.substr(1, 3)
+			else:
+				new_state = "0" + sq_state.substr(1, 3)
+	
+	# convert the 1s and 0s into an integer (matches both enum & tileset atlas)
+	var new_state_int: int = new_state.bin_to_int()
+	@warning_ignore("integer_division")
+	var new_atlas: Vector2i = Vector2i(new_state_int % 8, new_state_int / 8)
+	
+	tile_map_layer.set_cell(coords, 2, new_atlas)
 
-## Creates new square and adds it to scene.
-## Grid position is defined by (col number, row number)
-func make_square(grid_pos: Vector2) -> void:
-	# Make new square and add it to tree
-	var new_square: GridSquare = square.instantiate()
-	get_tree().current_scene.add_child(new_square)
-	
-	# Initialize square position, size & state
-	new_square.scale = path_start.scale
-	new_square.global_position = new_square.PATH_SIZE * new_square.scale * grid_pos
-	new_square.state = new_square.STATES.EMPTY
-	
-	# add to list of ids
-	path_ids[grid_pos] = new_square
+## Returns integer value to binary with exactly four characters.
+func int_to_bin4(num: int) -> String:
+	var bin_string: String = String.num_int64(num, 2)
+	var l: int = bin_string.length()
+	if l == 0:
+		return "0000"
+	elif l == 1:
+		return "000" + bin_string
+	elif l == 2:
+		return "00" + bin_string
+	elif l == 3:
+		return "0" + bin_string
+	elif l == 4:
+		return bin_string
+	else:
+		return "0000"
 
-## Creates the path/wall grid based on no. columns/rows and viewport size
-## Note: all squares are given a "number" and states set to WALL
-func make_grid() -> void:
-	var viewport_size: Vector2 = get_viewport().size
-	print(viewport_size)
+## Randomized Depth-First-Search Algorithm (for determining the path).
+## Begins with no paths w/ top-left cell (current cell) marked as visited.
+## While there are unvisited cells:
+## 1. Mark current cell as "visited"
+## 2. Randomly loop through UNVISITED neighbors. For each neighbor, remove wall between current cell and neighbor cell
+## 4. Make chosen cell the current cell and repeat
+## If there are no unvisited neighbors:
+## 1. "Pop" the last cell and make it the current cell (i.e. backtrack)
+func dfs_backtracker(cell: Vector2i) -> void:
+	visited.append(cell)
 	
-	# size of square = viewport size / number of squares
-	# and dividing by original size to figure out the scale "multiplier"
-	path_start.scale.x = viewport_size.x/(num_columns * path_start.PATH_SIZE.x)
-	path_start.scale.y = viewport_size.y/(num_rows * path_start.PATH_SIZE.y)
-	print(path_start.scale)
+	## Cells in the spanning tree's branch, used for backtracking when needed
+	var stack: Array[Vector2i] = []
 	
-	var col: int = 0
-	var row: int = 0
-	for i in range(num_columns * num_rows):
-		@warning_ignore("integer_division")
-		col = i / num_columns
-		row = i % num_columns # rounds down to integer
-		make_square(Vector2(row, col))
-
-## Randomized Depth-First-Search Algorithm (for determining the path)
-## How it works:
-## 1. 
-func dfs_algorithm() -> void:
-	pass
+	## Array to store which walls to remove for both current cell AND next cell
+	var dir: Array[String] = []
+	
+	# Retrieve neighbors & choose random neighbor
+	var neighbor_cells: Array[Vector2i] = tile_map_layer.get_surrounding_cells(cell)
+	neighbor_cells.shuffle() # randomize order
+	
+	# Loop through all cells within the maze
+	for cell_i in neighbor_cells:
+		if cell_i in visited: continue
+		if not maze_rect.has_point(cell_i): continue
+	
+		# Toggle walls based on relative positions of neighboring cells
+		if (cell_i - cell).x == 1: dir = ["R","L"]
+		elif (cell_i - cell).x == -1: dir = ["L", "R"]
+		elif (cell_i - cell).y == 1: dir = ["D", "U"]
+		elif (cell_i - cell).y == -1: dir = ["U", "D"]
+		alter_square(cell, dir[0], false)
+		alter_square(cell_i, dir[1], false)
+		print("Current cell: ", cell_i, "\tStack: ", stack)
+		
+		# Debugging
+		algorithm_marker.global_position = Vector2i(36, 36) + 72 * cell_i
+		#await get_tree().create_timer(0.1).timeout
+		
+		dfs_backtracker(cell_i)
+	
+	if stack.is_empty(): return
+	dfs_backtracker(stack.pop_back())
 
 # TEST
 func _input(_event: InputEvent) -> void:
-	if Input.is_action_pressed("ui_accept"):
-		var random_num: int = RandomNumberGenerator.new().randi_range(0, num_rows*num_columns-1)
-		var col: int = random_num / num_columns
-		var row: int = random_num % num_columns
-		path_ids[Vector2(row, col)].random_update()
-		print(Vector2(row, col))
+	pass
