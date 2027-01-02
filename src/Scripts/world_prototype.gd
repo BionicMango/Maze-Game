@@ -86,14 +86,14 @@ func int_to_bin4(num: int) -> String:
 ## Randomized Depth-First-Search Algorithm (for determining the path).
 ## Begins with no paths w/ top-left cell (current cell) marked as visited.
 ## While there are unvisited cells:
-## 1. Randomly select UNVISITED neighbor
-## 2. Mark current cell as "visited"
-## 3. Remove wall between current cell and neighbor cell
+## 1. Mark current cell as "visited"
+## 2. Randomly loop through UNVISITED neighbors. For each neighbor, remove wall between current cell and neighbor cell
 ## 4. Make chosen cell the current cell and repeat
 ## If there are no unvisited neighbors:
 ## 1. "Pop" the last cell and make it the current cell (i.e. backtrack)
 func dfs_backtracker(cell: Vector2i) -> void:
 	visited.append(cell)
+	
 	## Cells in the spanning tree's branch, used for backtracking when needed
 	var stack: Array[Vector2i] = []
 	
@@ -108,7 +108,6 @@ func dfs_backtracker(cell: Vector2i) -> void:
 	for cell_i in neighbor_cells:
 		if cell_i in visited: continue
 		if not maze_rect.has_point(cell_i): continue
-		stack.append(cell)
 	
 		# Toggle walls based on relative positions of neighboring cells
 		if (cell_i - cell).x == 1: dir = ["R","L"]
@@ -127,55 +126,6 @@ func dfs_backtracker(cell: Vector2i) -> void:
 	
 	if stack.is_empty(): return
 	dfs_backtracker(stack.pop_back())
-
-func def2(cell: Vector2i) -> void:
-	visited.append(cell)
-	
-	## What the next cell should be (if the chosen cell is unedited, then
-	## it will be out of range, and thus algorithm should backtrack)
-	var chosen_cell: Vector2i = Vector2i(-100, -100)
-	
-	## Cells in the spanning tree's branch, used for backtracking when needed
-	var stack: Array[Vector2i] = []
-	
-	## Array to store which walls to remove for both current cell AND next cell
-	var chosen_cell_dir: Array[String] = []
-	
-	# Retrieve neighbors & choose random neighbor
-	var neighbor_cells: Array[Vector2i] = tile_map_layer.get_surrounding_cells(cell)
-	neighbor_cells.shuffle() # randomize order
-	# Checking which cells have been visited AND not outside the maze
-	for cell_i in neighbor_cells:
-		if cell_i in visited or not maze_rect.has_point(cell_i): continue
-		chosen_cell = neighbor_cells[0]
-	print("Current Cell: ", cell,
-	"\tNeighbor cells: ", neighbor_cells,
-	"\tChosen cell: ", chosen_cell)
-	print(maze_rect.has_point(chosen_cell))
-	
-	if (chosen_cell - cell).x == 1: chosen_cell_dir = ["R","L"]
-	elif (chosen_cell - cell).x == -1: chosen_cell_dir = ["L", "R"]
-	elif (chosen_cell - cell).y == 1: chosen_cell_dir = ["D", "U"]
-	elif (chosen_cell - cell).y == -1: chosen_cell_dir = ["U", "D"]
-	elif not stack.is_empty(): chosen_cell = stack.pop_back()
-		# i.e. chosen_cell is still at (-100, -100) and thus empty;
-		# pop most recent cell and make it the chosen cell
-	else: return
-	
-	if not chosen_cell_dir.is_empty():
-		# alter both the current cell and new cell's sides
-		alter_square(cell, chosen_cell_dir[0], false)
-		alter_square(chosen_cell, chosen_cell_dir[1], false)
-		
-		# only update stack if NOT backtracking
-		stack.append(cell)
-	
-	# Debugging
-	#if not stack.is_empty(): print(chosen_cell)
-	algorithm_marker.global_position = Vector2i(36, 36) + 72 * chosen_cell
-	await get_tree().create_timer(0.1).timeout
-
-	def2(chosen_cell)
 
 # TEST
 func _input(_event: InputEvent) -> void:

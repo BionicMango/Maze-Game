@@ -120,6 +120,7 @@ position = Vector2(20, 28.000004)
 scale = Vector2(0.1, 0.1)
 
 [node name="AlgorithmMarker" type="Sprite2D" parent="." unique_id=16347731]
+visible = false
 position = Vector2(36, 36)
 scale = Vector2(0.45, 0.45)
 texture = ExtResource("5_wyrx7")
